@@ -15,13 +15,37 @@ ui <- fluidPage(
   h4("Business Question: How do pay and performance vary by department?"),
   p("This dashboard explores a synthetic sample dataset of employee records (Group3_Employee_Analytics.csv)."),
   hr(),
-tableOutput("emp_table")
+  tableOutput("emp_table"),
+  hr(),
+  h3("Average Salary by Department"),
+  plotOutput("salary_plot"),
+  h3("Performance by Department"),
+  plotOutput("performance_plot")
 
 )
 
 server <- function(input, output) {
   output$emp_table <- renderTable({
     head(employee_data,10)
+  })
+  # Average salary by department
+  output$salary_plot <- renderPlot({
+    ggplot(employee_data,
+           aes(x = Department, y = Annual_Salary,
+               fill = Department)) +
+      stat_summary(fun = mean, geom = "bar") +
+      labs(x = "Department", y = "Average Salary") +
+      theme_minimal()
+  })
+  
+  # Performance by department
+  output$performance_plot <- renderPlot({
+    ggplot(employee_data,
+           aes(x = Department, y = Performance_Score,
+               fill = Department)) +
+      geom_boxplot() +
+      labs(x = "Department", y = "Performance Score") +
+      theme_minimal()
   })
   
   
