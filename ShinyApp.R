@@ -18,6 +18,18 @@ ui <- fluidPage(
   tableOutput("emp_table"),
   hr(),
   h3("Average Salary by Department"),
+  
+  sliderInput(
+    inputId = "salary_range",
+    label = "Select Annual Salary Range:",
+    min = min(employee_data$Annual_Salary, na.rm = TRUE),
+    max = max(employee_data$Annual_Salary, na.rm = TRUE),
+    value = c(
+      min(employee_data$Annual_Salary, na.rm = TRUE),
+      max(employee_data$Annual_Salary, na.rm = TRUE)
+    )
+  ), 
+  
   plotOutput("salary_plot"),
   h3("Performance by Department"),
   plotOutput("performance_plot")
@@ -30,13 +42,22 @@ server <- function(input, output) {
   })
   # Average salary by department
   output$salary_plot <- renderPlot({
-    ggplot(employee_data,
+    
+    filtered_salary <- employee_data %>%
+      filter(
+        Annual_Salary >= input$salary_range[1],
+        Annual_Salary <= input$salary_range[2]
+      )
+    
+    ggplot(filtered_salary,
            aes(x = Department, y = Annual_Salary,
                fill = Department)) +
       stat_summary(fun = mean, geom = "bar") +
       labs(x = "Department", y = "Average Salary") +
       theme_minimal()
   })
+  
+  
   
   # Performance by department
   output$performance_plot <- renderPlot({
