@@ -1,7 +1,7 @@
 #This is how I create or set the working directory within Rstudio
 setwd("/cloud/project")
 
-install.packages("shiny")
+#install.packages("shiny")
 
 library(shiny)
 library(tidyverse)
@@ -30,8 +30,31 @@ ui <- fluidPage(
     )
   ), 
   
+
   plotOutput("salary_plot"),
   h3("Performance by Department"),
+  
+  
+  sliderInput(
+    
+    inputId = "performance_range",
+    
+    label = "Select Performance Score Range:",
+    
+    min = min(employee_data$Performance_Score, na.rm = TRUE),
+    
+    max = max(employee_data$Performance_Score, na.rm = TRUE),
+    
+    value = c(
+      
+      min(employee_data$Performance_Score, na.rm = TRUE),
+      
+      max(employee_data$Performance_Score, na.rm = TRUE)
+      
+    )
+    
+  ),
+  
   plotOutput("performance_plot")
 
 )
@@ -57,11 +80,22 @@ server <- function(input, output) {
       theme_minimal()
   })
   
-  
+ 
   
   # Performance by department
   output$performance_plot <- renderPlot({
-    ggplot(employee_data,
+    
+    filtered_performance <- employee_data %>%
+      
+      filter(
+        
+        Performance_Score >= input$performance_range[1],
+        
+        Performance_Score <= input$performance_range[2]
+        
+      )
+    
+    ggplot(filtered_performance,
            aes(x = Department, y = Performance_Score,
                fill = Department)) +
       geom_boxplot() +
